@@ -178,3 +178,72 @@ void getCellSelection(const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols
         }
     }
 }
+
+
+
+
+/* Populates the 2D board with sequential pairs and resets the visibility mask */
+void initializeBoard(int board[MAX_ROWS][MAX_COLS], int revealed[MAX_ROWS][MAX_COLS], int rows, int cols) {
+    int pairValue = 1;
+    int count = 0;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            board[i][j] = pairValue;
+            revealed[i][j] = 0; /* 0 = hidden, 1 = temporary flip, 2 = matched */
+            count++;
+
+            if (count % 2 == 0) {
+                pairValue++;
+            }
+        }
+    }
+}
+
+/* Randomly shuffles the 2D board using the Fisher-Yates algorithm */
+void shuffleBoard(int board[MAX_ROWS][MAX_COLS], int rows, int cols) {
+    int totalCells = rows * cols;
+
+    for (int i = totalCells - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+
+        /* Convert 1D indices to 2D row-major coordinates */
+        int r1 = i / cols;
+        int c1 = i % cols;
+        int r2 = j / cols;
+        int c2 = j % cols;
+
+        int temp = board[r1][c1];
+        board[r1][c1] = board[r2][c2];
+        board[r2][c2] = temp;
+    }
+}
+
+/* Briefly reveals all tiles before Turn 1 so the player can memorize positions */
+void showInitialPreview(const int board[MAX_ROWS][MAX_COLS], int revealed[MAX_ROWS][MAX_COLS], int rows, int cols) {
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            revealed[i][j] = 1;
+        }
+    }
+
+    clearScreen();
+    printf("============================================\n");
+    printf("   MEMORIZE THE BOARD! (One-Time Preview)   \n");
+    printf("============================================\n");
+    displayBoard(board, revealed, rows, cols);
+    printf("\nStudy the number positions carefully before hiding.");
+    waitForEnter();
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            revealed[i][j] = 0;
+        }
+    }
+}
+
+/* Flips two non-matching cards back to the hidden state */
+void resetUnmatchedCards(int revealed[MAX_ROWS][MAX_COLS], int r1, int c1, int r2, int c2) {
+    revealed[r1][c1] = 0;
+    revealed[r2][c2] = 0;
+}
