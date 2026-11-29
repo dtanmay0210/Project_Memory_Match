@@ -247,3 +247,67 @@ void resetUnmatchedCards(int revealed[MAX_ROWS][MAX_COLS], int r1, int c1, int r
     revealed[r1][c1] = 0;
     revealed[r2][c2] = 0;
 }
+
+
+/* Renders the current game board with aligned row/column headers */
+void displayBoard(const int board[MAX_ROWS][MAX_COLS], const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols) {
+    printf("\n     ");
+    for (int j = 0; j < cols; j++) {
+        printf("  C%d  ", j + 1);
+    }
+    printf("\n     ");
+    for (int j = 0; j < cols; j++) {
+        printf("------");
+    }
+    printf("-\n");
+
+    for (int i = 0; i < rows; i++) {
+        printf(" R%d |", i + 1);
+        for (int j = 0; j < cols; j++) {
+            if (revealed[i][j] == 0) {
+                printf("  *  |");
+            } else {
+                printf(" %2d  |", board[i][j]);
+            }
+        }
+        printf("\n     ");
+        for (int j = 0; j < cols; j++) {
+            printf("------");
+        }
+        printf("-\n");
+    }
+}
+
+/* Displays current move count and a visual ASCII completion progress bar */
+void displayStatusHeader(int moves, int foundPairs, int totalPairs) {
+    int barWidth = 20;
+    int filled = (totalPairs > 0) ? (foundPairs * barWidth) / totalPairs : 0;
+
+    printf("--------------------------------------------\n");
+    printf(" Progress: [");
+    for (int i = 0; i < barWidth; i++) {
+        if (i < filled) {
+            printf("#");
+        } else {
+            printf("-");
+        }
+    }
+    printf("] %d/%d Pairs\n", foundPairs, totalPairs);
+    printf(" Moves Taken: %d\n", moves);
+    printf("--------------------------------------------");
+}
+
+/* Searches the 2D mask array to count how many pairs have been permanently matched */
+int countMatchedPairs(const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols) {
+    int matchedCells = 0;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (revealed[i][j] == 2) {
+                matchedCells++;
+            }
+        }
+    }
+
+    return matchedCells / 2;
+}
