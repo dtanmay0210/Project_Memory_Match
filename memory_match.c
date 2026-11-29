@@ -1,0 +1,103 @@
+/*
+ * Project: Memory Match - Number Pair Matching Game
+ * Course:  FOCP-I (C Programming) Mini Project
+ * Concepts: 2D Arrays, Functions, Nested Loops, Searching, Pointers, Randomization
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define MAX_ROWS 4
+#define MAX_COLS 6
+
+/* Function Prototypes */
+void clearScreen(void);
+void clearInputBuffer(void);
+void waitForEnter(void);
+int getValidatedInt(const char *prompt, int min, int max);
+void getDifficultyGrid(int choice, int *rows, int *cols);
+void getCellSelection(const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols, int *selRow, int *selCol, const char *cardLabel);
+void showRules(void);
+void initializeBoard(int board[MAX_ROWS][MAX_COLS], int revealed[MAX_ROWS][MAX_COLS], int rows, int cols);
+void shuffleBoard(int board[MAX_ROWS][MAX_COLS], int rows, int cols);
+void showInitialPreview(const int board[MAX_ROWS][MAX_COLS], int revealed[MAX_ROWS][MAX_COLS], int rows, int cols);
+void resetUnmatchedCards(int revealed[MAX_ROWS][MAX_COLS], int r1, int c1, int r2, int c2);
+void displayBoard(const int board[MAX_ROWS][MAX_COLS], const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols);
+void displayStatusHeader(int moves, int foundPairs, int totalPairs);
+int countMatchedPairs(const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols);
+int calculateScore(int totalPairs, int moves);
+void displayVictorySummary(const int board[MAX_ROWS][MAX_COLS], const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols, int totalPairs, int moves, int *bestScore);
+void playGame(int rows, int cols, int *bestScore);
+
+int main(void) {
+    int choice = 0;
+    int rows = 0, cols = 0;
+    int bestScore = 0;
+
+    /* Seed the random number generator once at program startup */
+    srand((unsigned int)time(NULL));
+
+    while (1) {
+        clearScreen();
+        printf("============================================\n");
+        printf("        MEMORY MATCH - NUMBER EDITION       \n");
+        printf("============================================\n");
+        printf("  1. Easy Mode    (2x4 Grid -  4 Pairs)\n");
+        printf("  2. Medium Mode  (4x4 Grid -  8 Pairs)\n");
+        printf("  3. Hard Mode    (4x6 Grid - 12 Pairs)\n");
+        printf("  4. How to Play & Scoring Rules\n");
+        printf("  5. Exit\n");
+        printf("============================================\n");
+        if (bestScore > 0) {
+            printf("  Session High Score: %d / 1000\n", bestScore);
+            printf("============================================\n");
+        }
+
+        choice = getValidatedInt("Enter your choice (1-5): ", 1, 5);
+
+        if (choice >= 1 && choice <= 3) {
+            getDifficultyGrid(choice, &rows, &cols);
+            playGame(rows, cols, &bestScore);
+        } else if (choice == 4) {
+            showRules();
+        } else {
+            printf("\nThank you for playing Memory Match. Goodbye!\n");
+            return 0;
+        }
+    }
+
+    return 0;
+}
+
+/* Clears the terminal screen and scrollback buffer across Windows, Mac, and Linux */
+void clearScreen(void) {
+#ifdef _WIN32
+    int status = system("cls");
+    (void)status;
+#else
+    printf("\033[3J\033[2J\033[H");
+    fflush(stdout);
+#endif
+}
+
+/* Displays game instructions and scoring criteria */
+void showRules(void) {
+    clearScreen();
+    printf("--------------------------------------------\n");
+    printf("                HOW TO PLAY                 \n");
+    printf("--------------------------------------------\n");
+    printf("1. At the start of each round, you get a one-time\n");
+    printf("   preview of the entire board. Memorize it!\n");
+    printf("2. Tiles then flip face-down as '*' symbols.\n");
+    printf("3. Each turn, select two hidden cells by entering\n");
+    printf("   their Row and Column coordinates.\n");
+    printf("4. Matching pairs stay face-up; mismatched pairs\n");
+    printf("   flip back over after you press Enter.\n");
+    printf("5. Scoring & Ranks:\n");
+    printf("   - Base Score : 1000 points (perfect memory)\n");
+    printf("   - Penalty    : -40 points per extra move\n");
+    printf("   - 85%+ Accuracy earns 'Grandmaster Memory'\n");
+    printf("--------------------------------------------\n");
+    waitForEnter();
+}
