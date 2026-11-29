@@ -101,3 +101,80 @@ void showRules(void) {
     printf("--------------------------------------------\n");
     waitForEnter();
 }
+
+/* Clears leftover characters from standard input after invalid or partial reads */
+void clearInputBuffer(void) {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) {
+        /* Discard remaining characters */
+    }
+}
+
+/* Pauses execution until the user presses Enter */
+void waitForEnter(void) {
+    printf("\nPress Enter to continue...");
+    clearInputBuffer();
+}
+
+/* Reads and validates an integer within [min, max] */
+int getValidatedInt(const char *prompt, int min, int max) {
+    int value;
+    int status;
+
+    while (1) {
+        printf("%s", prompt);
+        status = scanf("%d", &value);
+
+        if (status != 1) {
+            printf("  [Error] Invalid input. Please enter a numeric value.\n");
+            clearInputBuffer();
+        } else if (value < min || value > max) {
+            printf("  [Error] Out of range. Enter a number between %d and %d.\n", min, max);
+            clearInputBuffer();
+        } else {
+            clearInputBuffer();
+            return value;
+        }
+    }
+}
+
+/* Maps menu difficulty choice (1-3) to grid dimensions using pointers */
+void getDifficultyGrid(int choice, int *rows, int *cols) {
+    switch (choice) {
+        case 1:
+            *rows = 2;
+            *cols = 4;
+            break;
+        case 2:
+            *rows = 4;
+            *cols = 4;
+            break;
+        case 3:
+        default:
+            *rows = 4;
+            *cols = 6;
+            break;
+    }
+}
+
+/* Prompts the player for a valid, currently unrevealed cell coordinate */
+void getCellSelection(const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols, int *selRow, int *selCol, const char *cardLabel) {
+    char promptBuf[64];
+
+    while (1) {
+        printf("\nSelect %s:\n", cardLabel);
+        snprintf(promptBuf, sizeof(promptBuf), "  Row (1-%d): ", rows);
+        int r = getValidatedInt(promptBuf, 1, rows) - 1;
+
+        snprintf(promptBuf, sizeof(promptBuf), "  Col (1-%d): ", cols);
+        int c = getValidatedInt(promptBuf, 1, cols) - 1;
+
+        if (revealed[r][c] != 0) {
+            printf("  [Invalid] Cell (R%d, C%d) is already revealed or matched. Pick another cell.\n", r + 1, c + 1);
+        } else {
+            *selRow = r;
+            *selCol = c;
+            return;
+        }
+    }
+}
