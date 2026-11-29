@@ -311,3 +311,110 @@ int countMatchedPairs(const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols
 
     return matchedCells / 2;
 }
+
+
+
+
+/* Computes final score out of 1000 based on move efficiency */
+int calculateScore(int totalPairs, int moves) {
+    int extraMoves = moves - totalPairs;
+    if (extraMoves <= 0) {
+        return 1000;
+    }
+
+    int score = 1000 - (extraMoves * 40);
+    return (score < 100) ? 100 : score;
+}
+
+/* Displays post-game statistics, memory rank, and updates session high score */
+void displayVictorySummary(const int board[MAX_ROWS][MAX_COLS], const int revealed[MAX_ROWS][MAX_COLS], int rows, int cols, int totalPairs, int moves, int *bestScore) {
+    int finalScore = calculateScore(totalPairs, moves);
+    int accuracy = (moves > 0) ? (totalPairs * 100) / moves : 100;
+    const char *rank;
+
+    if (finalScore > *bestScore) {
+        *bestScore = finalScore;
+    }
+
+    if (accuracy >= 85) {
+        rank = "Grandmaster Memory";
+    } else if (accuracy >= 65) {
+        rank = "Sharp Strategist";
+    } else if (accuracy >= 45) {
+        rank = "Steady Solver";
+    } else {
+        rank = "Memory Trainee";
+    }
+
+    clearScreen();
+    printf("============================================\n");
+    printf("          CONGRATULATIONS! YOU WON!         \n");
+    printf("============================================\n");
+    displayBoard(board, revealed, rows, cols);
+    printf("\n  Grid Size      : %dx%d (%d Pairs)\n", rows, cols, totalPairs);
+    printf("  Total Moves    : %d (Minimum Possible: %d)\n", moves, totalPairs);
+    printf("  Move Accuracy  : %d%%\n", accuracy);
+    printf("  Memory Rank    : %s\n", rank);
+    printf("  Final Score    : %d / 1000\n", finalScore);
+    printf("  Session Best   : %d / 1000\n", *bestScore);
+    printf("============================================\n");
+}
+
+/* Manages a full game session from preview to victory screen */
+void playGame(int rows, int cols, int *bestScore) {
+    int board[MAX_ROWS][MAX_COLS];
+    int revealed[MAX_ROWS][MAX_COLS];
+    int totalPairs = (rows * cols) / 2;
+    int moves = 0;
+    int playAgain = 1;
+
+    while (playAgain == 1) {
+        initializeBoard(board, revealed, rows, cols);
+        shuffleBoard(board, rows, cols);
+        showInitialPreview(board, revealed, rows, cols);
+        moves = 0;
+
+        while (countMatchedPairs(revealed, rows, cols) < totalPairs) {
+            int r1 = 0, c1 = 0;
+            int r2 = 0, c2 = 0;
+            int found = countMatchedPairs(revealed, rows, cols);
+
+            clearScreen();
+            displayStatusHeader(moves, found, totalPairs);
+            displayBoard(board, revealed, rows, cols);
+
+            /* First card selection */
+            getCellSelection(revealed, rows, cols, &r1, &c1, "First Card");
+            revealed[r1][c1] = 1;
+
+            clearScreen();
+            displayStatusHeader(moves, found, totalPairs);
+            displayBoard(board, revealed, rows, cols);
+
+            /* Second card selection */
+            getCellSelection(revealed, rows, cols, &r2, &c2, "Second Card");
+            revealed[r2][c2] = 1;
+            moves++;
+
+            clearScreen();
+            displayStatusHeader(moves, found, totalPairs);
+            displayBoard(board, revealed, rows, cols);
+
+            /* Evaluate match */
+            if (board[r1][c1] == board[r2][c2]) {
+                printf("\n>>> MATCH FOUND! Number %d paired! <<<\n", board[r1][c1]);
+                revealed[r1][c1] = 2;
+                revealed[r2][c2] = 2;
+                waitForEnter();
+            } else {
+                printf("\n>>> NO MATCH! (%d and %d) Memorize their positions. <<<\n",
+                       board[r1][c1], board[r2][c2]);
+                waitForEnter();
+                resetUnmatchedCards(revealed, r1, c1, r2, c2);
+            }
+        }
+
+        displayVictorySummary(board, revealed, rows, cols, totalPairs, moves, bestScore);
+        playAgain = getValidatedInt("\nPlay this mode again? (1 = Yes, 0 = Main Menu): ", 0, 1);
+    }
+}
