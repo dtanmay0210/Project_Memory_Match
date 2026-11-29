@@ -12,7 +12,7 @@ A console-based memory puzzle game developed in C for the **FOCP-I (C Programmin
 | **Member 2** | `[Vibha Rathore - 26CSU084]` | `vibharathore` | `clearInputBuffer()`, `waitForEnter()`, `getValidatedInt()`, `getDifficultyGrid()`, `getCellSelection()` | Input buffer sanitization, numeric range validation, and pointer-based grid/coordinate selection. |
 | **Member 3** | `[Mehak Soni - 26CSU107]` | `Mehak-soni85` | `initializeBoard()`, `shuffleBoard()`, `showInitialPreview()`, `resetUnmatchedCards()` | 2D array pair generation, Fisher-Yates shuffling algorithm, one-time board preview, and card state resets. |
 | **Member 4** | `Krrish Yadav` | `username` | `displayBoard()`, `displayStatusHeader()`, `countMatchedPairs()` | Formatted ASCII grid rendering, live completion progress bar, and 2D array pair-match searching. |
-| **Member 5** | `[Tanmay Dikshit - 26CSU054]` | `[@username5]` | `calculateScore()`, `displayVictorySummary()`, `playGame()` | Core turn-by-turn gameplay loop, efficiency scoring, accuracy & rank calculation, and session high score tracking. |
+| **Member 5** | `[Tanmay Dikshit - 26CSU054]` | `dtanmay0210` | `calculateScore()`, `displayVictorySummary()`, `playGame()` | Core turn-by-turn gameplay loop, efficiency scoring, accuracy & rank calculation, and session high score tracking. |
 
 ---
 
